@@ -5,6 +5,24 @@ quantum error-correction circuits, together with a regular Pauli-noise
 baseline. The project includes a rotated surface-code memory experiment,
 a matching decoder, distance sweeps, and validation tests.
 
+## Table of contents
+
+- [Project overview](#1-project-overview)
+- [Package contents](#2-package-contents)
+- [Validation](#3-validation)
+- [Running simulations](#4-running-simulations)
+  - [Noise parameters](#noise-parameters)
+- [Experiments and results](#5-experiments-and-results)
+  - [Experiment A — Joint reduction of leakage-related parameters](#experiment-a----joint-reduction-of-leakage-related-parameters)
+  - [Experiment B — Leakage-probability sweep](#experiment-b----leakage-probability-sweep)
+- [Overall conclusions](#6-overall-conclusions)
+- [Statistical and methodological limitations](#7-statistical-and-methodological-limitations)
+- [Relation to experimental surface-code results](#8-relation-to-experimental-surface-code-results)
+- [Methodological reference and citations](#9-methodological-reference-and-citations)
+  - [References](#references)
+
+---
+
 ## 1. Project overview
 
 The project compares two noise models on the same circuit framework:
@@ -17,9 +35,16 @@ The central research question is how leakage and leakage-related
 processes affect logical-memory performance as surface-code distance
 increases.
 
+The Pauli+ representation and operation rules are based on the methodological
+description in the **Pauli+ simulator implementation** and **Generalized
+Pauli Twirling approximation** sections of the supplementary information
+listed in [Section 9](#9-methodological-reference-and-citations). This project
+adapts that framework; it does not claim to reproduce the complete Google
+Quantum AI hardware noise model or decoding pipeline.
+
 The Pauli+ simulator represents each device as either remaining in the
-computational subspace or occupying a leaked level, (\|2`\rangle`{=tex})
-or (\|3`\rangle`{=tex}). Noise is represented through Generalized Pauli
+computational subspace or occupying a leaked level, |2⟩
+or |3⟩. Noise is represented through Generalized Pauli
 Channels, which combine transitions into leaked levels with Pauli errors
 on devices that remain computational.
 
@@ -34,7 +59,7 @@ model:
     partner-error channels are implemented.
 
 In the described memory simulations, leaked data devices can remain
-leaked across subsequent rounds: they are parked in a (Z)-eigenstate,
+leaked across subsequent rounds: they are parked in a Z-eigenstate,
 disentangled from the remaining system, and skipped by later gates and
 Pauli-error operations. They are not automatically restored merely
 because another QEC round begins. A reset operation, where applied, is a
@@ -63,6 +88,7 @@ separate operation that can remove leakage.
 
   `test_pauli_plus.py`                Validation tests.
   -----------------------------------------------------------------------
+
 
 The Pauli baseline replaces each noise channel with its leakage-free
 Pauli marginal. The two simulators therefore use the same circuit and
@@ -353,3 +379,52 @@ meaningful.
 
 In particular, active leakage removal and simply lowering the
 leakage-generation probability are different interventions.
+
+
+## 9. Methodological reference and citations
+
+The Pauli+ simulator in this project is based on the leakage-aware stabilizer
+simulation framework described in the following supplementary information.
+The most directly relevant material is:
+
+- **Section XIV.A, “Noise models” (pp. 22–24):** describes the physical noise
+  processes used in the paper's logical-memory simulations, including decay,
+  dephasing, leakage, crosstalk, readout/reset, and depolarizing errors.
+- **Section XIV.B.2, “Pauli+ simulator implementation” (pp. 25–26):** describes
+  the leakage-subspace labels, the stabilizer state for devices remaining in
+  the computational subspace, Generalized Pauli Channels, and how Clifford
+  gates, measurements, resets, and leakage transitions are handled.
+- **Section XIV.B.3, “Generalized twirling approximation” (pp. 27–28):**
+  describes the approximation used to map general quantum channels to
+  Generalized Pauli Channels.
+- **Section XIV.C, “Comparison of Pauli+ and quantum simulations” (p. 28):**
+  compares the Pauli+ simulation with the paper's quantum simulation.
+
+The code in this repository is an independent implementation/adaptation of
+these ideas using an Aaronson–Gottesman tableau and the package-specific
+circuit, noise, and decoder components described above. The paper's
+supplementary information is the methodological source; the numerical
+experiments in this repository are this project's own simulations. In
+particular, the project's Pauli-only matching decoder and its parameterized
+noise channels should not be assumed to be identical to the paper's decoder
+or hardware-calibrated noise model.
+
+### References
+
+[1] Google Quantum AI. (2022, July 21). *Supplementary materials for
+“Suppressing quantum errors by scaling a surface code logical qubit”*
+[Supplementary Information]. Nature. Section XIV, especially XIV.A and
+XIV.B.2–XIV.B.3.
+
+<https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-022-05434-1/MediaObjects/41586_2022_5434_MOESM1_ESM.pdf>
+
+[2] Google Quantum AI. (2023). Suppressing quantum errors by scaling a surface
+code logical qubit. *Nature, 614*, 676–681.
+<https://doi.org/10.1038/s41586-022-05434-1>
+
+[3] Gidney, C. (2021). Stim: A fast stabilizer circuit simulator. *Quantum, 5*, 497. https://doi.org/10.22331/q-2021-07-06-497
+
+The supplementary PDF is dated July 21, 2022 and accompanies the Nature paper
+published in 2023. It does not have a separate article DOI; the DOI above
+identifies the associated paper.
+
